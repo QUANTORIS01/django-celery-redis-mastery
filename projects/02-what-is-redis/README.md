@@ -196,7 +196,7 @@ temp_key       = expires_in_10_seconds
 temp_key TTL   = 10 seconds
 ```
 
-**What this does:** It shows the 4 fundamental Redis operations we will use
+**What this does:** It shows the 5 fundamental Redis operations we will use
 **throughout the entire course**:
 
 | Operation | What it does | Python call |
