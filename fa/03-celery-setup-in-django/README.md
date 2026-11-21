@@ -1036,10 +1036,10 @@ celery -A config worker --loglevel=debug --pool=solo
 
 <div align='right' dir='rtl'>
 
-<span dir='rtl'>• وضعیت‌های تسک را از Result Backend می‌خوانیم (<span dir='ltr'>`PENDING`</span>، <span dir='ltr'>`SUCCESS`</span>، <span dir='ltr'>`FAILURE`</span>).</span> <br>
+<span dir='rtl'>• وضعیت‌های تسک را از Result Backend می‌خوانیم (<span dir='ltr'>`PENDING`</span>، <span dir='ltr'>`STARTED`</span>، <span dir='ltr'>`RETRY`</span>، <span dir='ltr'>`SUCCESS`</span>، <span dir='ltr'>`FAILURE`</span>).</span> <br>
 <span dir='rtl'>• یاد می‌گیریم چطور یک تسک شکست‌خورده را **خودکار** دوباره صف کنیم.</span> <br>
-<span dir='rtl'>• با `autoretry_for` و `max_retries` آشنا می‌شویم.</span> <br>
-<span dir='rtl'>• یک پروژه‌ی واقعی می‌سازیم که ایمیل ارسال می‌کند و اگر SMTP قطع بود، خودکار retry می‌کند.</span> <br>
+<span dir='rtl'>• با <span dir='ltr'>`autoretry_for`</span>، <span dir='ltr'>`retry_backoff`</span> و `max_retries` آشنا می‌شویم.</span> <br>
+<span dir='rtl'>• یک پروژه‌ی واقعی می‌سازیم: **تولید گزارش PDF فروش** با نمایش وضعیت لحظه‌ای در مرورگر و retry خودکار در صورت خطا.</span> <br>
 
 </div>
 

@@ -885,9 +885,9 @@ File: `en/04-task-states-and-errors/README.md`
 
 In the next lesson:
 
-- Read task states from the Result Backend (`PENDING`, `SUCCESS`, `FAILURE`).
+- Read task states from the Result Backend (`PENDING`, `STARTED`, `RETRY`, `SUCCESS`, `FAILURE`).
 - Learn how to **automatically re-queue** a failed task.
-- Meet `autoretry_for` and `max_retries`.
-- Build a real project that sends emails and retries automatically if SMTP is down.
+- Meet `autoretry_for`, `retry_backoff`, and `max_retries`.
+- Build a real project: **PDF sales report generation** with live status tracking in the browser and automatic retry on failure.
 
 **Before next lesson:** try rebuilding `projects/03-async-welcome-email` from scratch and type the code yourself (do not copy-paste). Repetition makes concepts stick.
