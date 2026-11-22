@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Report Status</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 50px auto; padding: 20px; }
+    .status-box { padding: 20px; border-radius: 5px; margin-bottom: 20px; font-size: 1.1em; }
+    .pending { background: #fff3cd; color: #856404; }
+    .retry { background: #ffe5cc; color: #b35c00; }
+    .success { background: #d4edda; color: #155724; }
+    .failure { background: #f8d7da; color: #721c24; }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Report Status</h1>
+  <p>Task ID: <code>{{ task_id }}</code></p>
+
+  <div id="status" class="status-box pending">
+    <span class="spinner"></span> Connecting...
+  </div>
+
+  <div id="result"></div>
+
+  <p style="margin-top: 30px;"><a href="{% url 'request_report' %}">← Generate another report</a></p>
+
+  <script>
+    const taskId = "{{ task_id }}";
+    const statusDiv = document.getElementById("status");
+    const resultDiv = document.getElementById("result");
+
+    function setStatus(state, message, ready) {
+      statusDiv.className = "status-box " + (
+        state === "SUCCESS" ? "success" :
+        state === "FAILURE" ? "failure" :
+        state === "RETRY" ? "retry" : "pending"
+      );
+      const spinner = ready ? "" : '<span class="spinner"></span>';
+      statusDiv.innerHTML = `${spinner}<strong>State: ${state}</strong> — ${message}`;
+    }
+
+    async function poll() {
+      try {
+        const response = await fetch(`/reports/status/${taskId}/json/`);
+        const data = await response.json();
+        setStatus(data.state, data.message, data.ready);
+
+        if (data.ready) {
+          if (data.state === "SUCCESS") {
+            const sizeKb = (data.result.size_bytes / 1024).toFixed(1);
+            resultDiv.innerHTML = `
+              <p style="font-size: 1.2em;">✅ Report ready!</p>
+              <p>Size: ${sizeKb} KB</p>
+              <p><a href="/reports/download/${data.result.filename}/" style="font-size: 1.3em;">⬇️ Download PDF</a></p>
+            `;
+          } else if (data.state === "FAILURE") {
+            resultDiv.innerHTML = `<p>❌ ${data.error}</p>`;
+          }
+          return;
+        }
+        setTimeout(poll, 1500);
+      } catch (err) {
+        statusDiv.innerHTML = `Error: ${err.message}`;
+        setTimeout(poll, 3000);
+      }
+    }
+    poll();
+  </script>
+</body>
+</html>
