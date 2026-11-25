@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Order Workflow Status</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 50px auto; padding: 20px; }
+    .step { padding: 10px; margin: 5px 0; border-radius: 4px; background: #f5f5f5; }
+    .step.done { background: #d4edda; }
+    .step.failed { background: #f8d7da; }
+    .step.started { background: #fff3cd; }
+    .status-badge { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Order Workflow</h1>
+  <p>Order ID: <code>{{ order_id }}</code></p>
+  <p>Status: <span id="order-status" class="status-badge">Loading...</span></p>
+
+  <h2>Workflow Steps</h2>
+  <div id="steps"></div>
+
+  <p style="margin-top: 30px;"><a href="{% url 'create_order' %}">← Place another order</a></p>
+
+  <script>
+    const orderId = "{{ order_id }}";
+    const statusEl = document.getElementById("order-status");
+    const stepsEl = document.getElementById("steps");
+
+    async function poll() {
+      try {
+        const res = await fetch(`/orders/status/${orderId}/json/`);
+        const data = await res.json();
+
+        statusEl.textContent = data.status;
+        statusEl.style.color =
+          data.status === "completed" ? "green" :
+          data.status === "failed" ? "red" : "#856404";
+
+        stepsEl.innerHTML = data.logs.map(log =>
+          `<div class="step ${log.status}">
+            <strong>${log.step}</strong> — ${log.status} ${log.message ? `(${log.message})` : ""}
+          </div>`
+        ).join("");
+
+        if (data.status === "completed" || data.status === "failed") return;
+        setTimeout(poll, 2000);
+      } catch (err) {
+        setTimeout(poll, 3000);
+      }
+    }
+    poll();
+  </script>
+</body>
+</html>
