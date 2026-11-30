@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payments & DLQ</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1000px; margin: 40px auto; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+    th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #f5f5f5; }
+    .badge { padding: 2px 8px; border-radius: 12px; font-size: 0.85em; color: white; }
+    .badge.pending { background: #6c757d; }
+    .badge.processing { background: #f0ad4e; }
+    .badge.completed { background: #28a745; }
+    .badge.failed { background: #dc3545; }
+    .dlq-box { background: #fff3cd; padding: 20px; border-radius: 8px; margin: 20px 0; }
+    .dlq-box h2 { margin-top: 0; }
+    button { padding: 8px 16px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    .empty { color: #666; font-style: italic; }
+  </style>
+</head>
+<body>
+  {% csrf_token %}
+
+  <h1>Payments & Dead-Letter Queue</h1>
+
+  <p><a href="{% url 'create_payment' %}">+ Create New Payment</a></p>
+
+  <h2>Recent Payments</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Order</th><th>Amount</th><th>Status</th></tr>
+    </thead>
+    <tbody id="payments-body">
+      {% for p in payments %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td>{{ p.order_number }}</td>
+          <td>${{ p.amount }}</td>
+          <td><span class="badge {{ p.status }}">{{ p.status }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">No payments yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="dlq-box">
+    <h2>🪦 Dead-Letter Queue (Unresolved Failures)</h2>
+    <p>These tasks failed permanently. Click Retry to re-queue them.</p>
+    <table>
+      <thead>
+        <tr><th>Payment ID</th><th>Error Type</th><th>Message</th><th>Action</th></tr>
+      </thead>
+      <tbody id="dlq-body">
+        {% for f in failed_tasks %}
+          <tr>
+            <td>{{ f.payment_id }}</td>
+            <td>{{ f.exception_type }}</td>
+            <td>{{ f.exception_message }}</td>
+            <td>
+              <button onclick="retryTask({{ f.id }})">Retry</button>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="empty">No unresolved failures.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    async function retryTask(id) {
+      try {
+        const res = await fetch(`/payments/retry/${id}/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": csrftoken },
+        });
+        if (res.ok) {
+          location.reload();
+        } else {
+          alert("Retry failed: " + res.status);
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    setInterval(async () => {
+      const res = await fetch("/payments/json/");
+      const data = await res.json();
+
+      document.getElementById("payments-body").innerHTML =
+        data.payments.length === 0
+          ? '<tr><td colspan="4" class="empty">No payments yet.</td></tr>'
+          : data.payments.map(p => `
+              <tr>
+                <td>${p.id}</td>
+                <td>${p.order_number}</td>
+                <td>$${p.amount}</td>
+                <td><span class="badge ${p.status}">${p.status}</span></td>
+              </tr>`).join("");
+
+      document.getElementById("dlq-body").innerHTML =
+        data.failed_tasks.length === 0
+          ? '<tr><td colspan="4" class="empty">No unresolved failures.</td></tr>'
+          : data.failed_tasks.map(f => `
+              <tr>
+                <td>${f.payment_id}</td>
+                <td>${f.exception_type}</td>
+                <td>${f.exception_message}</td>
+                <td><button onclick="retryTask(${f.id})">Retry</button></td>
+              </tr>`).join("");
+    }, 2000);
+  </script>
+</body>
+</html>
