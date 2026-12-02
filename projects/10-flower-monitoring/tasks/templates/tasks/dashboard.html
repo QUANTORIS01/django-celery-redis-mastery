@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Dashboard</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 50px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    button { padding: 12px 24px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px; font-size: 1em; }
+    button:hover { background: #0055aa; }
+    .info { background: #e7f3ff; padding: 15px; border-radius: 8px; margin-top: 30px; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>📋 Task Dashboard</h1>
+  <p>Click a button to trigger a task. Then open Flower to see it live.</p>
+
+  <div class="card">
+    <h2>Trigger Tasks</h2>
+    <form method="post">
+      {% csrf_token %}
+      <button name="action" value="order" type="submit">🛒 Process Order</button>
+      <button name="action" value="email" type="submit">📧 Send Email</button>
+      <button name="action" value="report" type="submit">📊 Generate Report</button>
+      <button name="action" value="bulk" type="submit">🔥 Bulk 10 Orders</button>
+    </form>
+  </div>
+
+  <div class="info">
+    <h3>🔍 Open Flower</h3>
+    <p>Flower dashboard: <a href="http://localhost:5555" target="_blank">http://localhost:5555</a></p>
+    <p>Username: <code>admin</code> &nbsp; Password: <code>admin123</code></p>
+    <p>In Flower, you can see queues, workers, and tasks in real time.</p>
+  </div>
+</body>
+</html>
