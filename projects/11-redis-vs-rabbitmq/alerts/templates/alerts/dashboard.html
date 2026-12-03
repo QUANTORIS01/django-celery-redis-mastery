@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Infrastructure Alerts</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    button { padding: 10px 20px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+    button:hover { background: #0055aa; }
+    .alert { padding: 10px; margin: 5px 0; border-radius: 4px; }
+    .alert.critical { background: #f8d7da; }
+    .alert.warning { background: #fff3cd; }
+    .alert.info { background: #d1ecf1; }
+    .badge { padding: 2px 8px; border-radius: 12px; font-size: 0.85em; color: white; }
+    .badge.critical { background: #dc3545; }
+    .badge.warning { background: #f0ad4e; }
+    .badge.info { background: #17a2b8; }
+    input, select { padding: 6px; margin: 4px; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>🚨 Infrastructure Alerts</h1>
+  <p>Current broker: <code>{{ request.META.SERVER_NAME }}</code> — switch by setting <code>$env:BROKER</code>.</p>
+
+  <div class="card">
+    <h2>Send Alert</h2>
+    <form method="post">
+      {% csrf_token %}
+      <label>Severity:</label>
+      <select name="severity">
+        <option value="critical">Critical</option>
+        <option value="warning">Warning</option>
+        <option value="info">Info</option>
+      </select>
+      <label>Source:</label>
+      <input type="text" name="source" value="database" required>
+      <label>Message:</label>
+      <input type="text" name="message" required>
+      <button type="submit">Send Alert</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Benchmark — Compare Redis vs RabbitMQ</h2>
+    <p>Send 20 info alerts and measure how long enqueueing takes with the current broker.</p>
+    <button onclick="runBenchmark()">Run Benchmark</button>
+    <p id="benchmark-result"></p>
+  </div>
+
+  <h2>Recent Alerts</h2>
+  {% for alert in alerts %}
+    <div class="alert {{ alert.severity }}">
+      <span class="badge {{ alert.severity }}">{{ alert.severity }}</span>
+      <strong>{{ alert.source }}</strong>: {{ alert.message }}
+      <small>({{ alert.created_at|date:"H:i:s" }}) — delivered: {{ alert.delivered }}</small>
+    </div>
+  {% empty %}
+    <p>No alerts yet.</p>
+  {% endfor %}
+
+  <script>
+    async function runBenchmark() {
+      document.getElementById("benchmark-result").textContent = "Running...";
+      const res = await fetch("/alerts/benchmark/");
+      const data = await res.json();
+      document.getElementById("benchmark-result").textContent =
+        `Sent ${data.alerts_sent} alerts in ${data.elapsed_seconds}s (broker: ${data.broker})`;
+    }
+  </script>
+</body>
+</html>
