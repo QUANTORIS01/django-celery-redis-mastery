@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Caching Demo</title>
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 40px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    .card h2 { margin-top: 0; }
+    .card.ok { background: #d4edda; }
+    .card.warn { background: #fff3cd; }
+    .card.info { background: #d1ecf1; }
+    button { padding: 12px 24px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px; font-size: 1em; }
+    button:hover { background: #0055aa; }
+    button.danger { background: #dc3545; }
+    .result { padding: 15px; margin: 10px 0; border-radius: 4px; font-family: monospace; }
+    .result.slow { background: #f8d7da; border-left: 4px solid #dc3545; }
+    .result.fast { background: #d4edda; border-left: 4px solid #28a745; }
+    .result.empty { background: #e7e7e7; color: #666; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+    ul { margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1>⚡ Caching Demo</h1>
+  <p>Compare <strong>direct database queries</strong> vs <strong>Redis caching</strong> with 10,000 products.</p>
+
+  <div class="card ok">
+    <h2>✅ What to Cache</h2>
+    <ul>
+      <li><strong>Product lists</strong> — read 1000s of times/sec, changed rarely</li>
+      <li><strong>Category lists</strong> — static data</li>
+      <li><strong>Popular products</strong> — read-heavy</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>❌ What NOT to Cache</h2>
+    <ul>
+      <li><strong>Shopping cart</strong> — personal, changes every time</li>
+      <li><strong>Real-time stock count</strong> — changes every second</li>
+      <li><strong>Payment status</strong> — must always be fresh</li>
+      <li><strong>User dashboard</strong> — different for every user</li>
+    </ul>
+  </div>
+
+  <div class="card info">
+    <h2>🧪 Live Demo</h2>
+    <p>Cache key: <code>{{ cache_key }}</code> — TTL: <code>{{ ttl }}s</code></p>
+
+    <h3>Without Cache</h3>
+    <button onclick="test('no-cache')">Hit Database</button>
+    <div id="result-no-cache" class="result empty">Not run yet</div>
+
+    <h3>With Cache</h3>
+    <button onclick="test('with-cache')">Hit Cache</button>
+    <button class="danger" onclick="clearCache()">Clear Cache</button>
+    <div id="result-with-cache" class="result empty">Not run yet</div>
+  </div>
+
+  <script>
+    async function test(type) {
+      const result = document.getElementById(`result-${type}`);
+      result.className = "result empty";
+      result.textContent = "Running...";
+
+      try {
+        const res = await fetch(`/shop/api/products/${type}/`);
+        const data = await res.json();
+
+        if (data.error) {
+          result.className = "result slow";
+          result.textContent = "❌ " + data.error;
+          return;
+        }
+
+        result.className = "result " + (data.elapsed_seconds > 0.05 ? "slow" : "fast");
+        result.innerHTML = `
+          Source: <code>${data.source}</code><br>
+          Products: ${data.count}<br>
+          Time: <strong>${data.elapsed_seconds}s</strong><br>
+          Total DB hits: ${data.total_db_hits}
+        `;
+      } catch (err) {
+        result.textContent = "❌ " + err.message;
+      }
+    }
+
+    async function clearCache() {
+      await fetch("/shop/api/cache/clear/");
+      alert("Cache cleared. Next 'Hit Cache' will hit the database.");
+    }
+  </script>
+</body>
+</html>
