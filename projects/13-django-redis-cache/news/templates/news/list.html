@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>News List</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .article { padding: 15px; margin: 10px 0; background: #f5f5f5; border-radius: 6px; }
+    .article h3 { margin: 0 0 10px 0; }
+    .article a { color: #0066cc; text-decoration: none; }
+    .article a:hover { text-decoration: underline; }
+    .badge { padding: 2px 8px; border-radius: 12px; font-size: 0.85em; background: #0066cc; color: white; }
+    .notice { padding: 15px; background: #e7f3ff; border-left: 4px solid #0066cc; border-radius: 4px; margin-bottom: 20px; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+    a.button { display: inline-block; padding: 8px 16px; background: #28a745; color: white; border-radius: 4px; text-decoration: none; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h1>📰 News Articles</h1>
+
+  <div class="notice">
+    <strong>💡 This page uses <code>@cache_page(60)</code>.</strong>
+    The whole HTML response is cached for 60 seconds. Reload the page multiple times — you'll notice the page is served instantly from cache.
+  </div>
+
+  <p>
+    <a class="button" href="{% url 'cache_stats' %}">🔍 View Cache Stats</a>
+  </p>
+
+  {% for article in articles %}
+    <div class="article">
+      <h3>
+        <a href="{% url 'detail' article.id %}">{{ article.title }}</a>
+        <span class="badge">{{ article.category }}</span>
+      </h3>
+      <small>Views: {{ article.view_count }} — Updated: {{ article.updated_at|date:"H:i:s" }}</small>
+    </div>
+  {% empty %}
+    <p>No articles yet. Run <code>python manage.py seed_articles</code></p>
+  {% endfor %}
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cache Stats</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    .card h2 { margin-top: 0; }
+    .ok { background: #d4edda; }
+    .fail { background: #f8d7da; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+    pre { background: #2b2b2b; color: #f0f0f0; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    a { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'list' %}">← Back to articles</a></p>
+  <h1>🔍 Cache Stats</h1>
+
+  {% for alias, info in stats.items %}
+    <div class="card {% if info.connected or info.ping_result %}ok{% else %}fail{% endif %}">
+      <h2>{{ alias|upper }}</h2>
+      <pre>{{ info }}</pre>
+    </div>
+  {% endfor %}
+
+  <div class="card">
+    <h2>💡 What you're seeing</h2>
+    <ul>
+      <li><strong>default</strong> — Redis via <code>django-redis</code> (DB 2). Persistent, shared across processes.</li>
+      <li><strong>local</strong> — LocMemCache. Fast but only in current Python process.</li>
+      <li><strong>redis</strong> — Raw Redis inspection: how many keys <code>newsapp:*</code> exist.</li>
+    </ul>
+  </div>
+</body>
+</html>

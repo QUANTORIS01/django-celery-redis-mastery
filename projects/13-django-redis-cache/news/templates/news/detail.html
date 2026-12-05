@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ article.title }}</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    h1 { margin-bottom: 10px; }
+    .source { padding: 10px; margin: 15px 0; border-radius: 4px; }
+    .source.cache { background: #d4edda; border-left: 4px solid #28a745; }
+    .source.database { background: #fff3cd; border-left: 4px solid #f0ad4e; }
+    .source.edit { background: #d1ecf1; border-left: 4px solid #17a2b8; }
+    .body { padding: 20px; background: #f9f9f9; border-radius: 6px; line-height: 1.7; }
+    input, textarea { padding: 8px; width: 100%; box-sizing: border-box; margin: 5px 0; }
+    button { padding: 10px 20px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+    a { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'list' %}">← Back to list</a></p>
+
+  <h1>{{ article.title }}</h1>
+  <p><strong>Category:</strong> {{ article.category }} — <strong>Views:</strong> {{ article.view_count }}</p>
+
+  {% if edit_mode %}
+    <div class="source edit">
+      <strong>✏️ Edit Mode</strong> — When you save, the cache for this article will be deleted.
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <label>Title:</label>
+      <input type="text" name="title" value="{{ article.title }}" required>
+
+      <label>Body:</label>
+      <textarea name="body" rows="10" required>{{ article.body }}</textarea>
+
+      <button type="submit">Save Changes</button>
+    </form>
+  {% else %}
+    {% if source == "cache" %}
+      <div class="source cache">
+        <strong>⚡ Served from cache</strong> — This article was loaded from Redis (instant). TTL: {{ ttl }}s
+      </div>
+    {% else %}
+      <div class="source database">
+        <strong>🐢 Served from database</strong> — Now cached in Redis for the next {{ ttl }}s. Reload to see "cache"!
+      </div>
+    {% endif %}
+
+    <div class="body">{{ article.body }}</div>
+
+    <p>
+      <a href="?format=json">View as JSON</a> |
+      <a href="{% url 'edit' article.id %}">✏️ Edit this article</a>
+    </p>
+  {% endif %}
+</body>
+</html>
