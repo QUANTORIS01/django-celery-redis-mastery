@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ show.movie_title }} — Seats</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .source { padding: 10px; margin: 15px 0; border-radius: 4px; }
+    .source.cache { background: #d4edda; border-left: 4px solid #28a745; }
+    .source.database { background: #fff3cd; border-left: 4px solid #f0ad4e; }
+    .seats { padding: 20px; background: #f9f9f9; border-radius: 6px; font-size: 1.2em; }
+    a { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'movie_list' %}">← Back</a></p>
+  <h1>{{ show.movie_title }}</h1>
+  <p><strong>Show time:</strong> {{ show.show_time }}</p>
+
+  {% if source == "cache" %}
+    <div class="source cache">
+      <strong>⚡ Served from cache</strong> — TTL: {{ ttl }}s (short TTL because seats change fast)
+    </div>
+  {% else %}
+    <div class="source database">
+      <strong>🐢 Served from database</strong> — Now cached for only {{ ttl }}s
+    </div>
+  {% endif %}
+
+  <div class="seats">
+    <strong>Available seats:</strong> {{ show.available_seats }} / {{ show.total_seats }}
+  </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cache Stats</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    pre { background: #2b2b2b; color: #f0f0f0; padding: 15px; border-radius: 6px; overflow-x: auto; }
+    a { color: #0066cc; }
+  </style>
+</head>
+<body>
+  <p><a href="{% url 'movie_list' %}">← Back</a></p>
+  <h1>📊 Cache Stats</h1>
+
+  <div class="card">
+    <h2>Memory</h2>
+    <pre>{{ stats.memory }}</pre>
+  </div>
+
+  <div class="card">
+    <h2>Movie Keys</h2>
+    <pre>{{ stats.movie_keys }}</pre>
+  </div>
+
+  <div class="card">
+    <h2>Show Keys</h2>
+    <pre>{{ stats.seat_keys }}</pre>
+  </div>
+</body>
+</html>

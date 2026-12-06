@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Now Showing</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; }
+    .movie { padding: 15px; margin: 10px 0; background: #f5f5f5; border-radius: 6px; }
+    .movie h3 { margin: 0; }
+    .movie a { color: #0066cc; text-decoration: none; }
+    .badge { background: #0066cc; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.85em; }
+    .notice { background: #e7f3ff; padding: 15px; border-left: 4px solid #0066cc; border-radius: 4px; margin: 15px 0; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>🎬 Now Showing</h1>
+  <div class="notice">
+    This page uses <code>@cache_page(60)</code>. Refresh rapidly — the page is served from cache.
+  </div>
+
+  <p><a href="{% url 'cache_stats' %}">📊 View Cache Stats</a></p>
+
+  {% for movie in movies %}
+    <div class="movie">
+      <h3>
+        <a href="{% url 'movie_detail' movie.id %}">{{ movie.title }}</a>
+        <span class="badge">{{ movie.genre }}</span>
+      </h3>
+      <small>{{ movie.duration_minutes }} min</small>
+    </div>
+  {% empty %}
+    <p>No movies. Run <code>python manage.py seed_movies</code></p>
+  {% endfor %}
+</body>
+</html>
