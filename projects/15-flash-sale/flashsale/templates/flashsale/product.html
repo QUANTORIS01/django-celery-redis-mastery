@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Flash Sale</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; }
+    .card { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 15px 0; }
+    button { padding: 12px 24px; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; margin: 5px; }
+    button:hover { background: #0055aa; }
+    button.danger { background: #dc3545; }
+    .result { padding: 10px; margin: 10px 0; border-radius: 4px; font-family: monospace; }
+    .ok { background: #d4edda; }
+    .fail { background: #f8d7da; }
+    .info { background: #e7f3ff; }
+    code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>🔥 Flash Sale</h1>
+  <div class="card">
+    <h2>{{ product.name }}</h2>
+    <p>Price: ${{ product.price }}</p>
+    <p>Stock in DB: <span id="db-stock">{{ product.stock }}</span></p>
+  </div>
+
+  <div class="card">
+    <h3>Test 1: Buy (Lua atomic)</h3>
+    <button onclick="buy()">Buy Now</button>
+    <div id="buy-result" class="result info">Click "Buy Now"</div>
+  </div>
+
+  <div class="card">
+    <h3>Test 2: Cache Stampede</h3>
+    <p>Click to trigger 20 simultaneous stock requests. Watch the `source`.</p>
+    <button onclick="stampede()">Trigger 20 Requests</button>
+    <div id="stampede-result" class="result info">Not run yet</div>
+  </div>
+
+  <div class="card">
+    <h3>Test 3: Reset</h3>
+    <button class="danger" onclick="reset()">Reset Stock to 100</button>
+  </div>
+
+  <script>
+    async function buy() {
+      const res = await fetch("/sale/buy/");
+      const data = await res.json();
+      const el = document.getElementById("buy-result");
+      el.className = "result " + (data.success ? "ok" : "fail");
+      el.textContent = data.message;
+    }
+
+    async function stampede() {
+      document.getElementById("stampede-result").textContent = "Running 20 requests...";
+      
+      const responses = await Promise.all(
+        Array.from({ length: 20 }, () => fetch("/sale/stock/").then(r => r.json()))
+      );
+      
+      const sources = responses.map(r => r.source);
+      const counts = {};
+      sources.forEach(s => counts[s] = (counts[s] || 0) + 1);
+      
+      document.getElementById("stampede-result").textContent = 
+        JSON.stringify(counts, null, 2);
+    }
+
+    async function reset() {
+      await fetch("/sale/reset/");
+      alert("Stock reset to 100");
+      location.reload();
+    }
+  </script>
+</body>
+</html>
