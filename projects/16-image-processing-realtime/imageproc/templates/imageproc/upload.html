@@ -1,0 +1,19 @@
+{% extends "imageproc/base.html" %}
+
+{% block title %}Upload Image{% endblock %}
+
+{% block content %}
+<p>Choose an image. It will be processed in the background:</p>
+<ul>
+  <li>Resize to thumbnail (150px)</li>
+  <li>Resize to medium (600px)</li>
+  <li>Resize to large (1200px)</li>
+  <li>Add watermark</li>
+</ul>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Upload & Process</button>
+</form>
+{% endblock %}

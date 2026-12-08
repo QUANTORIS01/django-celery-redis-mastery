@@ -1,0 +1,40 @@
+{% extends "imageproc/base.html" %}
+
+{% block title %}Processing...{% endblock %}
+
+{% block content %}
+<p>Processing image #{{ image_obj.id }}. Please wait...</p>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<p id="progress-text">Starting...</p>
+
+<div id="result" class="result"></div>
+
+<script>
+  const imageId = {{ image_obj.id }};
+  const fill = document.getElementById("progress-fill");
+  const text = document.getElementById("progress-text");
+  const result = document.getElementById("result");
+
+  async function poll() {
+    const res = await fetch(`/progress/${imageId}/json/`);
+    const data = await res.json();
+
+    fill.style.width = data.percent + "%";
+    text.textContent = `${data.percent}% — ${data.message}`;
+
+    if (data.done) {
+      result.innerHTML = "<p>✅ Done! Image processed.</p>" +
+        '<p><a href="/progress/' + imageId + '/json/">View details</a></p>';
+      return;
+    }
+
+    setTimeout(poll, 500);
+  }
+
+  poll();
+</script>
+{% endblock %}
