@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Clinic Notifications</title>
+  <link rel="stylesheet" href="{% static 'notify/style.css' %}">
+</head>
+<body>
+  <div class="container">
+    <h1>🏥 Clinic Notification System</h1>
+
+    <div class="card">
+      <h2>Create Event</h2>
+      <form method="post" action="{% url 'create_event' %}">
+        {% csrf_token %}
+        <label>Event Type:</label>
+        <select name="event_type" required>
+          <option value="emergency">Emergency</option>
+          <option value="lab_result">Lab Result</option>
+          <option value="appointment">Appointment</option>
+        </select>
+
+        <label>Doctor:</label>
+        <select name="doctor_id" required>
+          {% for d in doctors %}
+            <option value="{{ d.id }}">{{ d.name }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Patient ID:</label>
+        <input type="text" name="patient_id" placeholder="e.g., P-1234">
+
+        <label>Message:</label>
+        <textarea name="message" rows="3" required></textarea>
+
+        <button type="submit">Dispatch Event</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Doctors & Preferences</h2>
+      {% for d in doctors %}
+        <div class="doctor">
+          <strong>{{ d.name }}</strong>
+          <small>({{ d.email }} / {{ d.phone }}{% if d.telegram_chat_id %} / TG:{{ d.telegram_chat_id }}{% endif %})</small>
+          <ul>
+            {% for p in d.preferences.all %}
+              <li>{{ p.event_type }} → {{ p.channel }}</li>
+            {% empty %}
+              <li class="muted">No preferences</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2>Recent Events</h2>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Doctor</th><th>Patient</th><th>Dispatched</th></tr>
+        </thead>
+        <tbody id="events-body">
+          {% for e in events %}
+            <tr>
+              <td><span class="badge {{ e.event_type }}">{{ e.event_type }}</span></td>
+              <td>{{ e.doctor.name }}</td>
+              <td>{{ e.patient_id }}</td>
+              <td>{{ e.dispatched }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted">No events</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Recent Notifications</h2>
+      <table>
+        <thead>
+          <tr><th>Channel</th><th>Status</th><th>Sent At</th><th>Error</th></tr>
+        </thead>
+        <tbody id="notifs-body">
+          {% for n in notifications %}
+            <tr>
+              <td>{{ n.channel }}</td>
+              <td><span class="status {{ n.status }}">{{ n.status }}</span></td>
+              <td>{{ n.sent_at|default:"—" }}</td>
+              <td class="muted">{{ n.error|default:"" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted">No notifications yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function refresh() {
+      const res = await fetch("{% url 'events_json' %}");
+      const data = await res.json();
+
+      const eventsTbody = document.getElementById("events-body");
+      eventsTbody.innerHTML = data.events.length
+        ? data.events.map(e => `
+            <tr>
+              <td><span class="badge ${e.event_type}">${e.event_type}</span></td>
+              <td>${e.doctor__name}</td>
+              <td>${e.patient_id}</td>
+              <td>${e.dispatched}</td>
+            </tr>`).join("")
+        : '<tr><td colspan="4" class="muted">No events</td></tr>';
+
+      const notifsTbody = document.getElementById("notifs-body");
+      notifsTbody.innerHTML = data.notifications.length
+        ? data.notifications.map(n => `
+            <tr>
+              <td>${n.channel}</td>
+              <td><span class="status ${n.status}">${n.status}</span></td>
+              <td>${n.sent_at || "—"}</td>
+              <td class="muted">${n.error || ""}</td>
+            </tr>`).join("")
+        : '<tr><td colspan="4" class="muted">No notifications yet</td></tr>';
+    }
+
+    setInterval(refresh, 2000);
+  </script>
+</body>
+</html>
