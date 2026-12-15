@@ -1,0 +1,39 @@
+{% extends "radar/base.html" %}
+{% block title %}Dashboard — Freelance Radar{% endblock %}
+
+{% block content %}
+<h1>Your Matches</h1>
+<p class="muted">{{ matches|length }} match{{ matches|length|pluralize }} found.</p>
+
+{% if matches %}
+<table class="matches">
+  <thead>
+    <tr>
+      <th>Score</th>
+      <th>Title</th>
+      <th>Source</th>
+      <th>Budget</th>
+      <th>Skills</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in matches %}
+    <tr>
+      <td><span class="score">{{ m.score }}%</span></td>
+      <td>{{ m.post.title }}</td>
+      <td><code>{{ m.post.source.slug }}</code></td>
+      <td>{{ m.post.budget|default:"—" }}</td>
+      <td>
+        {% for s in m.reasons.matched %}<span class="chip">{{ s }}</span>{% endfor %}
+        {% for s in m.reasons.missing %}<span class="chip chip-missing">{{ s }}</span>{% endfor %}
+      </td>
+      <td><a class="btn" href="{% url 'radar:go' m.post.id %}" target="_blank" rel="noopener">Open ↗</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No matches yet. Wait for the next scrape run, or add more skills to your profile in the admin.</p>
+{% endif %}
+{% endblock %}
