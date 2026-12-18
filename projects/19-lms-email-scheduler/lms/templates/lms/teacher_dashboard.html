@@ -1,0 +1,37 @@
+{% extends "lms/base.html" %}
+{% block title %}Teacher — LMS{% endblock %}
+{% block content %}
+<h1>My Courses</h1>
+{% if courses %}
+<ul class="list">
+  {% for c in courses %}
+    <li>
+      <strong>{{ c.title }}</strong> {% if not c.is_published %}<span class="badge">draft</span>{% endif %}
+      — <a href="{% url 'lms:lesson_reminders' c.lessons.first.id %}">Reminders</a>
+      {% if not c.lessons.first %} (no lessons yet){% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No courses yet. Create one in the admin.</p>
+{% endif %}
+
+<h2>All Reminders</h2>
+{% if reminders %}
+<table class="table">
+  <thead><tr><th>Name</th><th>Lesson</th><th>Send at</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for r in reminders %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ r.lesson.title }}</td>
+        <td>{{ r.send_at|date:"Y-m-d H:i" }}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No reminders scheduled.</p>
+{% endif %}
+{% endblock %}

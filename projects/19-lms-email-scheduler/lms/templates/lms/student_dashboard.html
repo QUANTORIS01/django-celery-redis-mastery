@@ -1,0 +1,32 @@
+{% extends "lms/base.html" %}
+{% block title %}Dashboard — LMS{% endblock %}
+{% block content %}
+<h1>My Courses</h1>
+{% if enrollments %}
+<ul class="list">
+  {% for e in enrollments %}
+    <li><strong>{{ e.course.title }}</strong> — by {{ e.course.instructor.username }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No enrollments yet. <a href="{% url 'lms:course_list' %}">Browse courses</a>.</p>
+{% endif %}
+
+<h2>Upcoming Deadlines</h2>
+{% if upcoming_lessons %}
+<table class="table">
+  <thead><tr><th>Lesson</th><th>Course</th><th>Deadline</th></tr></thead>
+  <tbody>
+    {% for l in upcoming_lessons %}
+      <tr>
+        <td>{{ l.title }}</td>
+        <td>{{ l.course.title }}</td>
+        <td>{{ l.deadline_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No upcoming deadlines.</p>
+{% endif %}
+{% endblock %}

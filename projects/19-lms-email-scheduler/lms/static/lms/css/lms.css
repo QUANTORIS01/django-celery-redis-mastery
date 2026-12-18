@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7fb; color: #1f2330; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #1f2330; color: #fff; }
+.topbar .brand { color: #ffb648; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+.topbar nav { display: flex; align-items: center; gap: 14px; }
+.topbar nav a { color: #ffb648; text-decoration: none; }
+.muted { color: #9aa0aa; }
+.inline { display: inline; margin: 0; }
+.link-btn { background: none; border: none; color: #ffb648; cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+.container { flex: 1; max-width: 1000px; margin: 0 auto; padding: 32px 24px; width: 100%; }
+h1 { margin-top: 0; }
+h2 { margin-top: 32px; }
+.list { list-style: none; padding: 0; }
+.list li { padding: 10px 14px; background: #fff; margin-bottom: 8px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.table th, .table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #eef0f4; }
+.table th { background: #f1f3f9; font-size: 0.85rem; text-transform: uppercase; color: #4a5060; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; background: #e6f0ff; color: #1e40af; }
+.badge-pending { background: #fff2cc; color: #8a6100; }
+.badge-dispatched { background: #e0e7ff; color: #3730a3; }
+.badge-finished, .badge-sent { background: #d4f5d5; color: #146b2c; }
+.badge-failed { background: #fbd5d5; color: #7a1f1f; }
+.btn { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #1f2330; color: #fff; text-decoration: none; font-size: 0.9rem; border: none; cursor: pointer; }
+.btn:hover { background: #363c52; }
+.form { background: #fff; padding: 20px; border-radius: 8px; max-width: 560px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.form p { margin: 0 0 12px; }
+.form input[type="text"], .form input[type="password"], .form input[type="datetime-local"], .form textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccd2dd; border-radius: 6px; font: inherit; }
+.empty { padding: 16px; background: #fff; border-radius: 8px; text-align: center; color: #6b7280; }
+.footer { padding: 16px 24px; text-align: center; color: #6b7280; }

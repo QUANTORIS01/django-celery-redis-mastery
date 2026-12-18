@@ -1,0 +1,38 @@
+{% extends "lms/base.html" %}
+{% block title %}Reminders — {{ lesson.title }}{% endblock %}
+{% block content %}
+<h1>Reminders for “{{ lesson.title }}”</h1>
+<p class="muted">Deadline: {{ lesson.deadline_at|date:"Y-m-d H:i" }}</p>
+
+<h2>Schedule a new reminder</h2>
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn">Schedule</button>
+</form>
+
+<h2>Existing reminders</h2>
+{% if reminders %}
+<table class="table">
+  <thead><tr><th>Name</th><th>Send at</th><th>Status</th><th>Stats</th></tr></thead>
+  <tbody>
+    {% for r in reminders %}
+      <tr>
+        <td>{{ r.name }}</td>
+        <td>{{ r.send_at|date:"Y-m-d H:i" }}</td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+        <td>
+          {% with s=live_stats|default_if_none:"" %}
+            {% for k, v in live_stats.items %}{% if k == r.id %}
+              sent={{ v.sent|default:"0" }} / failed={{ v.failed|default:"0" }} / total={{ v.total|default:"?" }}
+            {% endif %}{% endfor %}
+          {% endwith %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No reminders yet.</p>
+{% endif %}
+{% endblock %}
