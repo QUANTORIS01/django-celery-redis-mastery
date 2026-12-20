@@ -1,0 +1,34 @@
+{% extends "videos/base.html" %}
+{% block title %}{{ video.title }} — VideoHub{% endblock %}
+{% block content %}
+<h1>{{ video.title }}</h1>
+<p class="muted">{{ video.description|default:"" }}</p>
+<p><span class="badge badge-{{ video.status }}">{{ video.status }}</span></p>
+
+{% if video.original_file %}
+<h2>Original</h2>
+<video controls width="640" src="{{ video.original_file.url }}"></video>
+{% endif %}
+
+<h2>Qualities</h2>
+{% if qualities %}
+<table class="table">
+  <thead><tr><th>Quality</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for q in qualities %}
+      <tr>
+        <td>{{ q.quality_label }}</td>
+        <td><span class="badge badge-{{ q.status }}">{{ q.status }}</span></td>
+        <td>
+          {% if q.file %}
+            <a href="{{ q.file.url }}" target="_blank" class="btn">Download</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No qualities yet.</p>
+{% endif %}
+{% endblock %}

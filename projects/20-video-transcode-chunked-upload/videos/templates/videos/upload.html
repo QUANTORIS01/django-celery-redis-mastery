@@ -1,0 +1,111 @@
+{% extends "videos/base.html" %}
+{% block title %}Upload — VideoHub{% endblock %}
+{% block content %}
+<h1>Upload a video</h1>
+
+<form id="upload-form" class="form">
+  <p>
+    <label>Title<br><input type="text" id="title" required></label>
+  </p>
+  <p>
+    <label>Description<br><textarea id="description" rows="3"></textarea></label>
+  </p>
+  <p>
+    <label>Video file<br><input type="file" id="file" accept="video/*" required></label>
+  </p>
+  <button type="submit" class="btn" id="upload-btn">Upload</button>
+</form>
+
+<div id="upload-status" class="progress-block" style="display:none">
+  <p id="upload-text">Starting...</p>
+  <div class="progress-bar"><div class="progress-fill" id="upload-fill"></div></div>
+</div>
+
+<div id="transcode-status" class="progress-block" style="display:none">
+  <p id="transcode-text">Transcoding...</p>
+  <div class="progress-bar"><div class="progress-fill" id="transcode-fill"></div></div>
+  <p><a href="#" id="video-link" class="btn">View video</a></p>
+</div>
+
+<script>
+const csrftoken = (function() {
+  const m = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+})();
+
+document.getElementById('upload-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const title = document.getElementById('title').value.trim();
+  const description = document.getElementById('description').value.trim();
+  const file = document.getElementById('file').files[0];
+  if (!file) return;
+
+  document.getElementById('upload-status').style.display = 'block';
+  document.getElementById('upload-text').textContent = 'Initializing...';
+  document.getElementById('upload-btn').disabled = true;
+
+  const initRes = await fetch('/api/init/', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrftoken},
+    body: JSON.stringify({title, description, file_size: file.size}),
+  });
+  const initData = await initRes.json();
+  if (!initRes.ok) {
+    document.getElementById('upload-text').textContent = 'Error: ' + (initData.error || 'unknown');
+    return;
+  }
+
+  const {video_id, chunk_size, total_chunks} = initData;
+
+  for (let i = 0; i < total_chunks; i++) {
+    const start = i * chunk_size;
+    const end = Math.min(start + chunk_size, file.size);
+    const blob = file.slice(start, end);
+
+    const fd = new FormData();
+    fd.append('chunk_index', i);
+    fd.append('file', blob, `chunk_${i}.part`);
+
+    const res = await fetch(`/api/${video_id}/chunk/`, {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrftoken},
+      body: fd,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById('upload-text').textContent = 'Error: ' + (data.error || 'unknown');
+      return;
+    }
+    const percent = (data.received / data.total) * 100;
+    document.getElementById('upload-fill').style.width = percent + '%';
+    document.getElementById('upload-text').textContent = `${percent.toFixed(0)}% (${data.received}/${data.total} chunks)`;
+  }
+
+  document.getElementById('upload-text').textContent = 'Upload complete. Transcode starting...';
+  document.getElementById('transcode-status').style.display = 'block';
+  document.getElementById('video-link').href = `/videos/${video_id}/`;
+
+  async function pollStatus() {
+    const res = await fetch(`/api/${video_id}/status/`, {headers: {'X-CSRFToken': csrftoken}});
+    const data = await res.json();
+
+    if (data.status === 'published') {
+      document.getElementById('transcode-text').textContent = 'Done! Published.';
+      document.getElementById('transcode-fill').style.width = '100%';
+      return;
+    }
+    if (data.status === 'failed') {
+      document.getElementById('transcode-text').textContent = 'Transcode failed.';
+      return;
+    }
+    const total = data.total_qualities || 1;
+    const percent = (data.transcoded_qualities / total) * 100;
+    document.getElementById('transcode-fill').style.width = percent + '%';
+    document.getElementById('transcode-text').textContent =
+      `Transcoding: ${data.transcoded_qualities}/${total} qualities (${data.status})`;
+    setTimeout(pollStatus, 2000);
+  }
+  pollStatus();
+});
+</script>
+{% endblock %}

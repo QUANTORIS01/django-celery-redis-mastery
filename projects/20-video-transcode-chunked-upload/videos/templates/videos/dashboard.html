@@ -1,0 +1,24 @@
+{% extends "videos/base.html" %}
+{% block title %}My Videos — VideoHub{% endblock %}
+{% block content %}
+<h1>My Videos</h1>
+<p><a href="{% url 'videos:upload' %}" class="btn">+ Upload new video</a></p>
+
+{% if videos %}
+<table class="table">
+  <thead><tr><th>Title</th><th>Status</th><th>Created</th><th></th></tr></thead>
+  <tbody>
+    {% for v in videos %}
+      <tr>
+        <td>{{ v.title }}</td>
+        <td><span class="badge badge-{{ v.status }}">{{ v.status }}</span></td>
+        <td>{{ v.created_at|date:"Y-m-d H:i" }}</td>
+        <td><a href="{% url 'videos:video_detail' v.id %}" class="btn">View</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No videos yet. Upload your first one!</p>
+{% endif %}
+{% endblock %}

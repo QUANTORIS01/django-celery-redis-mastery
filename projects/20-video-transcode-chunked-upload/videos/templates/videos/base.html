@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VideoHub{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'videos/videos.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="{% url 'videos:dashboard' %}" class="brand">VideoHub</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'videos:upload' %}">Upload</a>
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <footer class="footer"><small>Lesson 20 — Video Transcode Pipeline</small></footer>
+</body>
+</html>
