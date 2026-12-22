@@ -1,0 +1,28 @@
+{% extends "reports/base.html" %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<h1>My Reports</h1>
+<p><a href="{% url 'reports:create' %}" class="btn">+ New report</a></p>
+
+{% if requests %}
+<table class="table">
+  <thead>
+    <tr><th>Type</th><th>Format</th><th>Range</th><th>Status</th><th>Created</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for r in requests %}
+    <tr>
+      <td>{{ r.get_report_type_display }}</td>
+      <td>{{ r.get_format_display }}</td>
+      <td>{{ r.date_from }} → {{ r.date_to }}</td>
+      <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+      <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+      <td><a href="{% url 'reports:detail' r.id %}" class="btn">View</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No reports yet. Create your first one!</p>
+{% endif %}
+{% endblock %}

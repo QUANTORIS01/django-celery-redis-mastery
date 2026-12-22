@@ -1,0 +1,83 @@
+{% extends "reports/base.html" %}
+{% block title %}Report #{{ report_request.id }}{% endblock %}
+{% block content %}
+<h1>Report #{{ report_request.id }}</h1>
+<p class="muted">
+  {{ report_request.get_report_type_display }} · {{ report_request.get_format_display }} · {{ report_request.date_from }} → {{ report_request.date_to }}
+</p>
+
+<p id="status-badge"><span class="badge badge-{{ report_request.status }}">{{ report_request.status }}</span></p>
+
+<div id="progress-block" class="progress-block" {% if report_request.status != "processing" %}style="display:none"{% endif %}>
+  <p id="progress-text">Starting...</p>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div id="result-block" {% if report_request.status != "ready" %}style="display:none"{% endif %}>
+  <p>✅ Your report is ready!</p>
+  <a id="download-link" href="{% url 'reports:download' report_request.id %}" class="btn">Download</a>
+</div>
+
+<div id="error-block" {% if report_request.status != "failed" %}style="display:none"{% endif %}>
+  <p>❌ Report generation failed.</p>
+  <p id="error-text" class="muted"></p>
+</div>
+
+<script>
+  const requestId = {{ report_request.id }};
+
+  function updateUI(data) {
+    const statusBadge = document.getElementById("status-badge");
+    statusBadge.innerHTML = '<span class="badge badge-' + data.status + '">' + data.status + '</span>';
+
+    const progressBlock = document.getElementById("progress-block");
+    const resultBlock = document.getElementById("result-block");
+    const errorBlock = document.getElementById("error-block");
+
+    if (data.status === "ready") {
+      progressBlock.style.display = "none";
+      resultBlock.style.display = "block";
+      errorBlock.style.display = "none";
+      if (data.download_url) {
+        document.getElementById("download-link").href = data.download_url;
+      }
+      return true;
+    }
+
+    if (data.status === "failed") {
+      progressBlock.style.display = "none";
+      resultBlock.style.display = "none";
+      errorBlock.style.display = "block";
+      if (data.error) {
+        document.getElementById("error-text").textContent = data.error;
+      }
+      return true;
+    }
+
+    progressBlock.style.display = "block";
+    resultBlock.style.display = "none";
+    errorBlock.style.display = "none";
+
+    if (data.progress && data.progress.percent) {
+      const percent = parseInt(data.progress.percent);
+      document.getElementById("progress-fill").style.width = percent + "%";
+      document.getElementById("progress-text").textContent =
+        percent + "% — " + (data.progress.message || "");
+    }
+    return false;
+  }
+
+  async function poll() {
+    try {
+      const res = await fetch("/api/requests/" + requestId + "/status/");
+      const data = await res.json();
+      if (updateUI(data)) return;
+    } catch (e) {
+      console.error(e);
+    }
+    setTimeout(poll, 2000);
+  }
+
+  poll();
+</script>
+{% endblock %}

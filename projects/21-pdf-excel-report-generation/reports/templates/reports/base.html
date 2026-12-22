@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Reports{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'reports/reports.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="{% url 'reports:dashboard' %}" class="brand">Reports</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'reports:create' %}">New report</a>
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <footer class="footer"><small>Lesson 21 — Report Generation</small></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{% extends "reports/base.html" %}
+{% block title %}New Report{% endblock %}
+{% block content %}
+<h1>Create a Report</h1>
+<form method="post" class="form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn">Generate</button>
+</form>
+{% endblock %}
