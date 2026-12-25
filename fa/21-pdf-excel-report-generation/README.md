@@ -2770,7 +2770,7 @@ celery -A config beat -l info
 | <span dir='ltr'>Redis auth</span> |<span dir='rtl'> ندارد </span>|<span dir='rtl'> رمز + <span dir='ltr'>`bind 127.0.0.1`</span> </span>|
 | <span dir='ltr'>`MEDIA_ROOT`</span> |<span dir='rtl'> دیسک محلی </span>|<span dir='ltr'> S3 / MinIO </span>|
 |<span dir='rtl'> دسترسی گزارش </span>| <span dir='ltr'>`owner`-scoped</span> | <span dir='ltr'>Signed URLs</span> + <span dir='ltr'>audit log</span> |
-| <span dir='ltr'>Cleanup</span> |<span dir='rtl'> Beat ۱ساعت، ۷ روز </span>|<span dir='rtl'> قابل تنظیم per tenant </span>|
+| <span dir='ltr'>Cleanup</span> |<span dir='rtl'> <span dir='ltr'>Beat</span> ۱ساعت، ۷ روز </span>|<span dir='rtl'> قابل تنظیم per tenant </span>|
 
 </div>
 
