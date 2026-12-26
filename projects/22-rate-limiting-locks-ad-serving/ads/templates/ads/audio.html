@@ -1,0 +1,34 @@
+{% extends "ads/base.html" %}
+{% block title %}Audio{% endblock %}
+{% block content %}
+<h1>Real Audio Player with Mid-roll Ad</h1>
+<p>Play the podcast → real audio streams. At 20s a real audio ad interrupts.</p>
+
+<div class="audio-container">
+    <div class="audio-header">
+        <h3>Podcast Episode #1</h3>
+        <p>Sample audio content (SoundHelix)</p>
+    </div>
+    <audio id="main-audio" controls preload="auto">
+        <source src="{{ content_url }}" type="audio/mpeg">
+    </audio>
+
+    <div class="ad-overlay" id="audio-ad-overlay" style="display:none;">
+        <div class="ad-box">
+            <div class="ad-label">Audio Ad</div>
+            <div class="ad-title" id="audio-ad-title"></div>
+            <div class="ad-advertiser" id="audio-ad-advertiser"></div>
+            <audio id="audio-ad-element" controls style="width:100%;"></audio>
+            <div class="ad-actions">
+                <button id="audio-ad-click" class="btn btn-primary">Visit Advertiser</button>
+            </div>
+            <div class="ad-timer" id="audio-ad-timer"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    initAudioPlayer({{ mid_roll_at }});
+</script>
+{% endblock %}

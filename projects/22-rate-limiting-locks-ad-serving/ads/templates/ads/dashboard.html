@@ -1,0 +1,64 @@
+{% extends "ads/base.html" %}
+{% block title %}Ad Dashboard{% endblock %}
+{% block content %}
+<h1>Ad Platform Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Impressions</div><div class="stat-value">{{ total_impressions }}</div></div>
+    <div class="stat-card"><div class="stat-label">Clicks</div><div class="stat-value">{{ total_clicks }}</div></div>
+    <div class="stat-card"><div class="stat-label">CTR</div><div class="stat-value">{{ ctr }}%</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value">${{ total_revenue|floatformat:2 }}</div></div>
+    <div class="stat-card"><div class="stat-label">Skips</div><div class="stat-value">{{ total_skips }}</div></div>
+    <div class="stat-card"><div class="stat-label">Completions</div><div class="stat-value">{{ total_completions }}</div></div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card"><h3>Impressions (7 days)</h3><canvas id="chartImpressions"></canvas></div>
+    <div class="chart-card"><h3>Clicks (7 days)</h3><canvas id="chartClicks"></canvas></div>
+    <div class="chart-card"><h3>Revenue (7 days)</h3><canvas id="chartRevenue"></canvas></div>
+</div>
+
+<h2>Per-Ad Stats</h2>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Ad</th><th>Type</th><th>Placement</th><th>Active</th>
+            <th>Impressions</th><th>Clicks</th><th>Skips</th><th>Revenue</th>
+            <th>Remaining Budget</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ad in ads_stats %}
+        <tr>
+            <td>{{ ad.title }}</td>
+            <td>{{ ad.get_ad_type_display }}</td>
+            <td>{{ ad.get_placement_display }}</td>
+            <td>{% if ad.is_active %}✅{% else %}⏸{% endif %}</td>
+            <td>{{ ad.impression_count }}</td>
+            <td>{{ ad.click_count }}</td>
+            <td>{{ ad.skip_count }}</td>
+            <td>${{ ad.revenue|default:"0"|floatformat:2 }}</td>
+            <td>{% if ad.remaining_budget is None %}Unlimited{% else %}${{ ad.remaining_budget|floatformat:2 }}{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9">No ads yet. Run <code>python manage.py seed_ads</code>.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const labels = {{ chart_labels|safe }};
+const mkChart = (id, label, data, color) => {
+    new Chart(document.getElementById(id), {
+        type: "line",
+        data: { labels, datasets: [{ label, data, borderColor: color, fill: false, tension: 0.3 }] },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+};
+mkChart("chartImpressions", "Impressions", {{ chart_impressions|safe }}, "#2563eb");
+mkChart("chartClicks", "Clicks", {{ chart_clicks|safe }}, "#16a34a");
+mkChart("chartRevenue", "Revenue $", {{ chart_revenue|safe }}, "#f59e0b");
+</script>
+{% endblock %}

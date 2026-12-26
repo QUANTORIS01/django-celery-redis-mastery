@@ -1,0 +1,36 @@
+{% extends "ads/base.html" %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<div class="blog-layout">
+    <div class="blog-top-ad ad-slot" id="slot-blog-top"></div>
+
+    <div class="blog-main">
+        <article>
+            <h1>How Ad Tech Actually Works</h1>
+            <p>Ad platforms decide in under 50ms which ad to show you...</p>
+            <p>Rate limiting and frequency capping protect both users and advertisers...</p>
+
+            <div class="blog-mid-ad ad-slot" id="slot-blog-native"></div>
+
+            <h2>Frequency Capping</h2>
+            <p>If you see the same ad 20 times in a day, you stop clicking...</p>
+            <p>Redis INCR + EXPIRE makes the check atomic and fast...</p>
+            <p>Distributed locks prevent two workers serving the same ad slot...</p>
+        </article>
+    </div>
+
+    <aside class="blog-sidebar">
+        <div class="blog-sidebar-ad ad-slot" id="slot-blog-sidebar"></div>
+    </aside>
+
+    <div class="blog-footer-ad ad-slot" id="slot-blog-footer"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    loadAdIntoSlot("blog_top", "slot-blog-top");
+    loadAdIntoSlot("blog", "slot-blog-native");
+    loadAdIntoSlot("blog_sidebar", "slot-blog-sidebar");
+    loadAdIntoSlot("blog_footer", "slot-blog-footer");
+</script>
+{% endblock %}

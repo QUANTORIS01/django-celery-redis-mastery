@@ -1,0 +1,38 @@
+{% extends "ads/base.html" %}
+{% block title %}Video{% endblock %}
+{% block content %}
+<h1>Real Video Player with Pre-roll and Mid-roll Ads</h1>
+<p>Click Play → real pre-roll ad plays → then real video. At 10s, a real mid-roll ad interrupts.</p>
+
+<div class="video-container">
+    <video id="main-video" controls preload="auto" playsinline src="{{ content_url }}"></video>
+
+    <div class="ad-overlay" id="ad-overlay" style="display:none;">
+        <video id="ad-video" playsinline></video>
+        <div class="ad-info">
+            <div class="ad-label">Advertisement</div>
+            <div class="ad-title" id="ad-title"></div>
+            <div class="ad-actions">
+                <button id="ad-click" class="btn btn-primary">Visit Advertiser</button>
+                <button id="ad-skip" class="btn btn-secondary" style="display:none;">Skip Ad</button>
+            </div>
+            <div class="ad-timer" id="ad-timer"></div>
+        </div>
+    </div>
+</div>
+
+<div id="video-error" style="color:#dc2626; margin-top:.5rem; display:none;"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+    const mv = document.getElementById("main-video");
+    mv.addEventListener("loadeddata", () => console.log("✅ Main video loaded, duration:", mv.duration));
+    mv.addEventListener("error", (e) => {
+        const el = document.getElementById("video-error");
+        el.style.display = "block";
+        el.textContent = "⚠️ Video failed to load. Open F12 Console for details.";
+        console.error("Main video error:", mv.error, "src:", mv.src);
+    });
+    initVideoPlayer({{ mid_roll_at }});
+</script>
+{% endblock %}

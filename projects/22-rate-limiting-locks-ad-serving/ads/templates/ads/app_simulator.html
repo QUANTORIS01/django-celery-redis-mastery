@@ -1,0 +1,63 @@
+{% extends "ads/base.html" %}
+{% block title %}App Simulator{% endblock %}
+{% block content %}
+<h1>Mobile App Simulator — Locked Until Ad or Premium</h1>
+
+<div class="phone-frame">
+    <div class="phone-status">
+        {% if is_premium %}
+        <span class="premium-badge">Premium ✓</span>
+        {% else %}
+        <span class="free-badge">Free</span>
+        {% endif %}
+    </div>
+
+    <div class="app-content {% if not is_premium %}blurred{% endif %}" id="app-content">
+        <h2 id="screen-title">Home</h2>
+        <div id="screen-body">
+            <div class="app-item">Item 1</div>
+            <div class="app-item">Item 2</div>
+            <div class="app-item">Item 3</div>
+        </div>
+    </div>
+
+    <nav class="app-nav">
+        <button onclick="switchScreen('home')">Home</button>
+        <button onclick="switchScreen('profile')">Profile</button>
+        <button onclick="switchScreen('settings')">Settings</button>
+    </nav>
+</div>
+
+{% if is_premium %}
+<div class="controls">
+    <button onclick="cancelPremium()" class="btn btn-secondary">Cancel Premium (test)</button>
+</div>
+{% endif %}
+
+<div class="modal" id="lock-modal" style="display:{% if not is_premium %}flex{% else %}none{% endif %};">
+    <div class="modal-box">
+        <h2>App Locked</h2>
+        <p>Watch a short ad to unlock for this session, or subscribe to Premium.</p>
+        <button onclick="watchAdAndUnlock()" class="btn btn-primary">Watch Ad</button>
+        <button onclick="subscribePremium()" class="btn btn-secondary">Subscribe Premium</button>
+    </div>
+</div>
+
+<div class="modal" id="interstitial-overlay" style="display:none;">
+    <div class="ad-box">
+        <div class="ad-label">Advertisement</div>
+        <div class="ad-title" id="interstitial-title"></div>
+        <video id="interstitial-video" playsinline></video>
+        <div class="ad-actions">
+            <button id="interstitial-click" class="btn btn-primary">Visit</button>
+            <button id="interstitial-skip" class="btn btn-secondary" style="display:none;">Skip</button>
+        </div>
+        <div class="ad-timer" id="interstitial-timer"></div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+    initAppPage({{ is_premium|yesno:"true,false" }});
+</script>
+{% endblock %}

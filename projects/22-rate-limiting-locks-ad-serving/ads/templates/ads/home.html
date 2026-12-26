@@ -1,0 +1,30 @@
+{% extends "ads/base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Ad-Supported Landing Page</h1>
+<p>Three real ad slots — top, middle, bottom. Each has its own placement.</p>
+
+<div class="ad-slot ad-slot-top" id="slot-home-top"></div>
+
+<section class="content-section">
+    <h2>Our Features</h2>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit...</p>
+    <p>Curabitur vel orci eget eros viverra commodo...</p>
+</section>
+
+<div class="ad-slot ad-slot-mid" id="slot-home-mid"></div>
+
+<section class="content-section">
+    <h2>Pricing</h2>
+    <p>More content here...</p>
+</section>
+
+<div class="ad-slot ad-slot-bottom" id="slot-home-bottom"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+    loadAdIntoSlot("home", "slot-home-top");
+    loadAdIntoSlot("home_mid", "slot-home-mid");
+    loadAdIntoSlot("home_bottom", "slot-home-bottom");
+</script>
+{% endblock %}
